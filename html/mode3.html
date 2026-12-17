@@ -94,18 +94,63 @@
           min="1"
           onchange="generateURL()"
         />
+        <p id="page-number-hint" class="setting-hint display-none">Only available when Static layout is enabled</p>
       </fieldset>
 
       <!-- Additional Settings -->
-      <!-- <fieldset class="fieldset-additional-settings">
-        <legend>Additioal settings</legend>
+      <fieldset class="fieldset-additional-settings">
+        <legend>Additional settings</legend>
+        <div>
+          <label for="static-layout"
+            ><input type="checkbox" id="static-layout" name="static-layout" onchange="generateURL()" checked />Static
+            layout</label
+          >
+        </div>
         <div>
           <label for="show-incidents"
-            ><input type="checkbox" id="show-incidents" name="show-incidents" onchange="generateURL()" checked />Show
+            ><input type="checkbox" id="show-incidents" name="show-incidents" onchange="generateURL()" />Show
             incidents</label
           >
         </div>
-      </fieldset> -->
+        <div>
+          <label for="expand-all"
+            ><input type="checkbox" id="expand-all" name="expand-all" onchange="generateURL()" />Expand all</label
+          >
+          <p id="expand-all-hint" class="setting-hint">Only available when Static layout is disabled</p>
+        </div>
+        <div>
+          <label for="input-operator">Operator</label>
+          <input
+            type="text"
+            id="input-operator"
+            list="operator-list"
+            class="input-text-not-full-width"
+            placeholder="optional"
+            oninput="generateURL()"
+          />
+          <datalist id="operator-list">
+            <option value="öbb">ÖBB</option>
+            <option value="west">WESTbahn</option>
+            <option value="cat">City Airport Train (CAT)</option>
+            <option value="db">Deutsche Bahn (DB)</option>
+            <option value="rjat">RegioJet</option>
+            <option value="gkb">Graz-Köflach-Bahn (GKB)</option>
+            <option value="wlb">Wiener Lokalbahnen (WLB)</option>
+            <option value="slb">Salzburger Lokalbahn (SLB)</option>
+            <option value="stb">Steiermarkbahn (STB)</option>
+            <option value="sth">Stern &amp; Hafferl (STH)</option>
+            <option value="lilo">Linzer Lokalbahn (LILO)</option>
+            <option value="mbs">Montafonerbahn (MBS)</option>
+            <option value="novog">NÖVOG</option>
+            <option value="plb">Pinzgauer Lokalbahn (PLB)</option>
+            <option value="zb">Zillertalbahn (ZB)</option>
+            <option value="bob">BOB / BRB</option>
+            <option value="meridian">Meridian</option>
+            <option value="rbc">Raaberbahn / GYSEV (RBC)</option>
+            <option value="walser">Walser</option>
+          </datalist>
+        </div>
+      </fieldset>
 
       <!-- Output -->
             <fieldset class="fieldset-preview">

@@ -131,6 +131,7 @@ input[type="color"] {
     "div-inline div-inline div-inline"
     "fieldset-departure fieldset-board-type fieldset-url"
     "fieldset-departure fieldset-page-number fieldset-url"
+    "fieldset-departure fieldset-additional-settings fieldset-url"
     "fieldset-preview fieldset-preview fieldset-preview";
 }
 
@@ -426,13 +427,14 @@ iframe + button:hover {
   #container-mode3 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto 8rem auto;
+    grid-template-rows: auto auto auto auto 8rem auto;
     gap: 0px 0px;
     grid-auto-flow: row;
     grid-template-areas:
       "div-inline div-inline"
       "fieldset-departure fieldset-board-type"
       "fieldset-departure fieldset-page-number"
+      "fieldset-departure fieldset-additional-settings"
       "fieldset-url fieldset-url"
       "fieldset-preview fieldset-preview";
   }
@@ -486,13 +488,14 @@ iframe + button:hover {
   #container-mode3 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto 10rem auto;
+    grid-template-rows: auto auto auto auto 10rem auto;
     gap: 0px 0px;
     grid-auto-flow: row;
     grid-template-areas:
       "div-inline div-inline"
       "fieldset-departure fieldset-departure"
       "fieldset-board-type fieldset-page-number"
+      "fieldset-additional-settings fieldset-additional-settings"
       "fieldset-url fieldset-url"
       "fieldset-preview fieldset-preview";
   }
@@ -504,6 +507,12 @@ iframe + button:hover {
 }
 
 /* Leave at bottom of style sheet */
+.setting-hint {
+  font-size: 0.85rem;
+  color: #b8bec7;
+  margin-top: 0.25rem;
+}
+
 .display-none {
   display: none;
 }

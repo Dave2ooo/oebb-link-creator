@@ -12,7 +12,12 @@ let ELEM_DESTINATION_SUGGESTIONS_LIST = [];
 const ELEM_RADIO_DEPARTURE = document.getElementById("departure");
 const ELEM_RADIO_ARRIVAL = document.getElementById("arrival");
 const ELEM_INPUT_PAGE_NUMBER = document.getElementById("input-page-number");
-// const ELEM_CHECKBOX_SHOW_INCIDENTS = document.getElementById("show-incidents");
+const ELEM_PAGE_NUMBER_HINT = document.getElementById("page-number-hint");
+const ELEM_CHECKBOX_STATIC_LAYOUT = document.getElementById("static-layout");
+const ELEM_CHECKBOX_SHOW_INCIDENTS = document.getElementById("show-incidents");
+const ELEM_CHECKBOX_EXPAND_ALL = document.getElementById("expand-all");
+const ELEM_EXPAND_ALL_HINT = document.getElementById("expand-all-hint");
+const ELEM_INPUT_OPERATOR = document.getElementById("input-operator");
 
 let ELEM_SUGGESTIONS_LIST = [ELEM_DEPARTURE_SUGGESTIONS_LIST, ELEM_DESTINATION_SUGGESTIONS_LIST];
 
@@ -111,7 +116,21 @@ function takeOverID(selectStation, inputStationID) {
   generateURL();
 }
 
+function updateControlStates() {
+  const isStatic = ELEM_CHECKBOX_STATIC_LAYOUT.checked;
+
+  ELEM_INPUT_PAGE_NUMBER.disabled = !isStatic;
+  ELEM_PAGE_NUMBER_HINT.classList.toggle("display-none", isStatic);
+
+  ELEM_CHECKBOX_EXPAND_ALL.disabled = isStatic;
+  ELEM_EXPAND_ALL_HINT.classList.toggle("display-none", !isStatic);
+}
+
+updateControlStates();
+
 function generateURL() {
+  updateControlStates();
+
   /*
   const url_scotty =
   https://meine.oebb.at/webdisplay/?stationId=Bg&contentType=departure&staticLayout=true
@@ -128,29 +147,25 @@ function generateURL() {
     urlParamBoardType = "arrival";
   }
 
-  const urlParamPageNumber = ELEM_INPUT_PAGE_NUMBER.value;
+  const isStatic = ELEM_CHECKBOX_STATIC_LAYOUT.checked;
+  const params = new URLSearchParams({
+    static: isStatic ? "true" : "false",
+    ignoreIncident: ELEM_CHECKBOX_SHOW_INCIDENTS.checked ? "false" : "true",
+    evaNr: urlParamDepartureStation,
+  });
 
-  // let urlParamIgnoreIncidents = "true";
-  // if (ELEM_CHECKBOX_SHOW_INCIDENTS.checked) urlParamIgnoreIncidents = "false";
+  if (isStatic) {
+    params.set("page", ELEM_INPUT_PAGE_NUMBER.value || "1");
+  } else {
+    params.set("expandAll", ELEM_CHECKBOX_EXPAND_ALL.checked ? "true" : "false");
+  }
 
-  /*  const urlScotty =
-    "https://meine.oebb.at/webdisplay/?stationId=" +
-    urlParamDepartureStation +
-    "&contentType=" +
-    urlParamBoardType +
-    "&staticLayout=true" +
-    "&page=" +
-    urlParamPageNumber;
-    */
+  const operator = ELEM_INPUT_OPERATOR.value.trim();
+  if (operator) {
+    params.set("operator", operator);
+  }
 
-  const urlScotty =
-    "https://meine.oebb.at/abfahrtankunft/" +
-    urlParamBoardType +
-    "?static=true&ignoreIncident=true" +
-    "&evaNr=" +
-    urlParamDepartureStation +
-    "&page=" +
-    urlParamPageNumber;
+  const urlScotty = "https://meine.oebb.at/abfahrtankunft/" + urlParamBoardType + "?" + params.toString();
 
   ELEM_INPUT_URL.value = urlScotty;
   ELEM_IFRAME_PREVIEW.src = urlScotty;
