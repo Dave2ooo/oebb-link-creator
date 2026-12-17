@@ -100,8 +100,71 @@ const miniSearch = new MiniSearch({
 });
 miniSearch.addAll(StopPlaces);
 
+const STORAGE_KEY = "oebb-link-creator:mode1";
+
+const PERSISTED_FIELDS = [
+  { key: "searchMode", el: ELEM_TOGGLE_CHECKBOX, prop: "checked" },
+  { key: "depSearch", el: ELEM_DEPARTURE_STATION_SEARCH, prop: "value" },
+  { key: "depId", el: ELEM_INPUT_DEPARTURE_STATION_ID, prop: "value" },
+  { key: "arrSearch", el: ELEM_DESTINATION_STATION_SEARCH, prop: "value" },
+  { key: "arrId", el: ELEM_INPUT_DESTINATION_STATION_ID, prop: "value" },
+  { key: "additionalTime", el: ELEM_INPUT_ADDITIONAL_TIME, prop: "value" },
+  { key: "numJourneys", el: ELEM_INPUT_NUMBER_JOURNEYS, prop: "value" },
+  { key: "departure", el: ELEM_RADIO_DEPARTURE, prop: "checked" },
+  { key: "arrival", el: ELEM_RADIO_ARRIVAL, prop: "checked" },
+  { key: "updateInterval", el: ELEM_INPUT_UPDATE_INTERVAL, prop: "value" },
+  { key: "showClock", el: ELEM_CHECKBOX_SHOW_CLOCK, prop: "checked" },
+  { key: "showHeader", el: ELEM_CHECKBOX_SHOW_HEADER, prop: "checked" },
+  { key: "showLine", el: ELEM_CHECKBOX_SHOW_LINE, prop: "checked" },
+  { key: "showDirection", el: ELEM_CHECKBOX_SHOW_DIRECTION, prop: "checked" },
+  { key: "showPlatform", el: ELEM_CHECKBOX_SHOW_PLATFORM, prop: "checked" },
+  { key: "useBackgroundColor", el: ELEM_CHECKBOX_BACKGROUND_COLOR, prop: "checked" },
+  { key: "backgroundColor", el: ELEM_INPUT_BACKGROUND_COLOR, prop: "value" },
+  { key: "useTextColor", el: ELEM_CHECKBOX_TEXT_COLOR, prop: "checked" },
+  { key: "textColor", el: ELEM_INPUT_TEXT_COLOR, prop: "value" },
+  { key: "useTextSize", el: ELEM_CHECKBOX_TEXT_SIZE, prop: "checked" },
+  { key: "textSize", el: ELEM_INPUT_TEXT_SIZE, prop: "value" },
+  ...ELEM_CHECKBOX_PRODUCTS_FILTER_LIST.map((el, i) => ({ key: "productsFilter" + i, el, prop: "checked" })),
+];
+
+function saveState() {
+  const state = {};
+  for (const field of PERSISTED_FIELDS) {
+    state[field.key] = field.el[field.prop];
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error("Failed to save state:", err);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    for (const field of PERSISTED_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(state, field.key)) {
+        field.el[field.prop] = state[field.key];
+      }
+    }
+  } catch (err) {
+    console.error("Failed to load state:", err);
+  }
+}
+
+ELEM_TOGGLE_CHECKBOX.addEventListener("change", saveState);
+
 window.addEventListener("load", () => {
-  // searchStation("input-departure-station-search", "select-departure-station");
+  loadState();
+  if (!ELEM_TOGGLE_CHECKBOX.checked) {
+    if (ELEM_DEPARTURE_STATION_SEARCH.value) searchStation("dep");
+    if (ELEM_DESTINATION_STATION_SEARCH.value) searchStation("arr");
+  }
+  if (ELEM_INPUT_DEPARTURE_STATION_ID.value.trim()) {
+    generateURL();
+  }
 });
 
 // global variable where fetched station list is stored
@@ -155,6 +218,7 @@ function searchStation(dep_arr) {
   } else {
     searchStationLocal(inputStationSearch, selectStation, suggestionsList, inputStationID);
   }
+  saveState();
 }
 
 function searchStationLocal(inputStationSearch, selectStation, suggestionsList, inputStationID) {
@@ -288,6 +352,7 @@ function takeOverID(selectStation, inputStationID) {
 }
 
 function generateURL() {
+  saveState();
   // Departure Station
   const urlParamDepartureStation = ELEM_INPUT_DEPARTURE_STATION_ID.value;
 

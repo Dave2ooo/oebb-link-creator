@@ -51,6 +51,47 @@ function selectListentry(selectedEntryIndex, suggestionsList, inputStationID) {
   generateURL();
 }
 
+const STORAGE_KEY = "oebb-link-creator:mode3";
+
+const PERSISTED_FIELDS = [
+  { key: "stationSearch", el: ELEM_DEPARTURE_STATION_SEARCH, prop: "value" },
+  { key: "stationId", el: ELEM_INPUT_DEPARTURE_STATION_ID, prop: "value" },
+  { key: "departure", el: ELEM_RADIO_DEPARTURE, prop: "checked" },
+  { key: "arrival", el: ELEM_RADIO_ARRIVAL, prop: "checked" },
+  { key: "pageNumber", el: ELEM_INPUT_PAGE_NUMBER, prop: "value" },
+  { key: "staticLayout", el: ELEM_CHECKBOX_STATIC_LAYOUT, prop: "checked" },
+  { key: "showIncidents", el: ELEM_CHECKBOX_SHOW_INCIDENTS, prop: "checked" },
+  { key: "expandAll", el: ELEM_CHECKBOX_EXPAND_ALL, prop: "checked" },
+  { key: "operator", el: ELEM_INPUT_OPERATOR, prop: "value" },
+];
+
+function saveState() {
+  const state = {};
+  for (const field of PERSISTED_FIELDS) {
+    state[field.key] = field.el[field.prop];
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error("Failed to save state:", err);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    for (const field of PERSISTED_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(state, field.key)) {
+        field.el[field.prop] = state[field.key];
+      }
+    }
+  } catch (err) {
+    console.error("Failed to load state:", err);
+  }
+}
+
 function searchStation() {
   let inputStationSearch = ELEM_DEPARTURE_STATION_SEARCH;
   let selectStation = ELEM_DEPARTURE_SUGGESTIONS_CONTAINER;
@@ -58,6 +99,7 @@ function searchStation() {
   let inputStationID = ELEM_INPUT_DEPARTURE_STATION_ID;
 
   searchStationLocal(inputStationSearch, selectStation, suggestionsList, inputStationID);
+  saveState();
 }
 
 function searchStationLocal(inputStationSearch, selectStation, suggestionsList, inputStationID) {
@@ -126,17 +168,32 @@ function updateControlStates() {
   ELEM_EXPAND_ALL_HINT.classList.toggle("display-none", !isStatic);
 }
 
+loadState();
 updateControlStates();
+if (ELEM_DEPARTURE_STATION_SEARCH.value) {
+  searchStationLocal(
+    ELEM_DEPARTURE_STATION_SEARCH,
+    ELEM_DEPARTURE_SUGGESTIONS_CONTAINER,
+    0,
+    ELEM_INPUT_DEPARTURE_STATION_ID
+  );
+}
+if (ELEM_INPUT_DEPARTURE_STATION_ID.value.trim()) {
+  generateURL();
+}
 
 function generateURL() {
   updateControlStates();
+  saveState();
 
-  /*
-  const url_scotty =
-  https://meine.oebb.at/webdisplay/?stationId=Bg&contentType=departure&staticLayout=true
-*/
   // Departure Station
-  let urlParamDepartureStation = ELEM_INPUT_DEPARTURE_STATION_ID.value.replace(" ", "");
+  let urlParamDepartureStation = ELEM_INPUT_DEPARTURE_STATION_ID.value.trim().replace(" ", "");
+  if (!urlParamDepartureStation) {
+    ELEM_INPUT_URL.value = "";
+    ELEM_IFRAME_PREVIEW.src = "";
+    hideLoadingScreen();
+    return;
+  }
   urlParamDepartureStation = urlParamDepartureStation.replace(" ", "%20");
 
   // Departure - Arrival
